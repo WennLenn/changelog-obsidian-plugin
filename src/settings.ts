@@ -1,15 +1,17 @@
-import { App, PluginSettingTab, Setting } from 'obsidian';
+import { App, PluginSettingTab, Setting, Value } from 'obsidian';
 import MyPlugin from './main';
 
 /** The settings this plugin saves. */
 export interface MyPluginSettings {
 	/** An example text setting. */
 	folderPath: string;
+	addTime: boolean;
 }
 
 /** The value of each setting until the user changes it. */
 export const DEFAULT_SETTINGS: MyPluginSettings = {
 	folderPath: '',
+	addTime: false
 };
 
 /** The plugin's tab in the Obsidian settings window. */
@@ -39,5 +41,16 @@ export class SampleSettingTab extends PluginSettingTab {
 					await this.plugin.saveSettings();
 				});
 			});
+
+		new Setting(containerEl)
+			.setName("Add time?")
+			.setDesc("Wheather or not to add a time stamp at the beginning of a new changelog comment")
+			.addToggle((togel) => {
+				togel.setValue(this.plugin.settings.addTime)
+				.onChange(async (value) => {
+					this.plugin.settings.addTime = value;
+					await this.plugin.saveSettings();
+				})
+			})
 	}
 }

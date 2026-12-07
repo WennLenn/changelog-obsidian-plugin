@@ -91,6 +91,9 @@ export class ChangelogModal extends Modal {
     }
 
 	async writeChangelogs(changelogComment: string) {
+		if(this.settings.addTime === true) {
+			changelogComment = "**" + new Date().toTimeString().slice(0, 5) + "** " + changelogComment;
+		}
 		const fileName: string = new Date().toISOString().split("T")[0] + ".md";
 		const file = this.app.vault.getAbstractFileByPath(this.settings.folderPath + "/" + fileName);
 
