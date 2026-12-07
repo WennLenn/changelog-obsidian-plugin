@@ -55,4 +55,5 @@ export class SampleSettingTab extends PluginSettingTab {
 		}
 
 		//TODO: Add option that sets the base value of the ceckbox when creating a new file
+		//TODO: add option that lets you set custom tags and or disable tags
 }
