@@ -1,10 +1,8 @@
 import {
-	Editor,
-	MarkdownView,
-	MarkdownFileInfo,
 	Modal,
-	Notice,
 	Plugin,
+	TFile,
+	App
 } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
@@ -22,79 +20,26 @@ export default class MyPlugin extends Plugin {
 	/** The current settings, loaded in {@link MyPlugin.onload}. */
 	settings!: MyPluginSettings;
 
+
 	/**
 	 * Called when the plugin is enabled. Register commands, views and
 	 * event handlers here, so Obsidian can remove them when the plugin
 	 * is disabled.
 	 */
 	async onload() {
+		this.addCommand({
+			id: "create-changelog-entry",
+			name: "Create new Changelog Entry",
+			callback: () =>  {
+				new ChangelogModal(this.app, this.settings).open();
+			}
+		})
 		await this.loadSettings();
-
-		// This creates an icon in the left ribbon.
-		this.addRibbonIcon('dice', 'Sample', (_evt: MouseEvent) => {
-			// Called when the user clicks the icon.
-			new Notice('This is a notice!');
-		});
-
-		// This adds a status bar item to the bottom of the app. Does not work on mobile apps.
-		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.setText('Status bar text');
-
-		// This adds a simple command that can be triggered anywhere
-		this.addCommand({
-			id: 'open-modal-simple',
-			name: 'Open modal (simple)',
-			callback: () => {
-				new SampleModal(this.app).open();
-			},
-		});
-		// This adds an editor command that can perform some operation on the current editor instance
-		this.addCommand({
-			id: 'replace-selected',
-			name: 'Replace selected content',
-			editorCallback: (
-				editor: Editor,
-				_ctx: MarkdownView | MarkdownFileInfo,
-			) => {
-				editor.replaceSelection('Sample editor command');
-			},
-		});
-		// This adds a complex command that can check whether the current state of the app allows execution of the command
-		this.addCommand({
-			id: 'open-modal-complex',
-			name: 'Open modal (complex)',
-			checkCallback: (checking: boolean) => {
-				// Conditions to check
-				const markdownView =
-					this.app.workspace.getActiveViewOfType(MarkdownView);
-				if (markdownView) {
-					// If checking is true, we're simply "checking" if the command can be run.
-					// If checking is false, then we want to actually perform the operation.
-					if (!checking) {
-						new SampleModal(this.app).open();
-					}
-
-					// This command will only show up in Command Palette when the check function returns true
-					return true;
-				}
-				return false;
-			},
-		});
-
-		// This adds a settings tab so the user can configure various aspects of the plugin
 		this.addSettingTab(new SampleSettingTab(this.app, this));
 
-		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// Using this function will automatically remove the event listener when this plugin is disabled.
-		this.registerDomEvent(activeDocument, 'click', (_evt: MouseEvent) => {
-			new Notice('Click');
-		});
-
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		this.registerInterval(
-			window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000),
-		);
 	}
+	
+	
 
 	/**
 	 * Called when the plugin is disabled. Anything registered with the
@@ -120,15 +65,39 @@ export default class MyPlugin extends Plugin {
 	}
 }
 
-/** A modal that shows a short message, opened by the sample commands. */
-class SampleModal extends Modal {
-	onOpen() {
-		const { contentEl } = this;
-		contentEl.setText('Woah!');
-	}
+export class ChangelogModal extends Modal {
+    settings: MyPluginSettings;
 
-	onClose() {
-		const { contentEl } = this;
-		contentEl.empty();
+	constructor(app: App, settings: MyPluginSettings) {
+		super(app);
+		this.settings = settings;
+	}
+	
+	onOpen() {
+        this.contentEl.createEl("h2", {text: "Create a new Changelog Comment"});
+        const changelogComment = this.contentEl.createEl("input", {type: "text"});
+		changelogComment.focus();
+		changelogComment.addEventListener("keydown", (event) => {if (event.key === "Enter") {
+			if(changelogComment.value != "") {
+				this.close();
+				this.writeChangelogs(changelogComment.value);
+			}
+		}});
+
+    }
+
+    onClose(): void {
+        this.contentEl.empty();
+    }
+
+	async writeChangelogs(changelogComment: string) {
+		const fileName: string = new Date().toISOString().split("T")[0] + ".md";
+		const file = this.app.vault.getAbstractFileByPath(this.settings.folderPath + "/" + fileName);
+
+		if (file === null) {
+			await this.app.vault.create(this.settings.folderPath + "/" + fileName, "#Changelog\n- " + changelogComment);
+		} else if (file instanceof TFile) {
+			await this.app.vault.append(file, "\n- " + changelogComment)
+		}
 	}
 }

@@ -4,12 +4,12 @@ import MyPlugin from './main';
 /** The settings this plugin saves. */
 export interface MyPluginSettings {
 	/** An example text setting. */
-	mySetting: string;
+	folderPath: string;
 }
 
 /** The value of each setting until the user changes it. */
 export const DEFAULT_SETTINGS: MyPluginSettings = {
-	mySetting: 'default',
+	folderPath: '',
 };
 
 /** The plugin's tab in the Obsidian settings window. */
@@ -27,17 +27,17 @@ export class SampleSettingTab extends PluginSettingTab {
 
 		containerEl.empty();
 
+		
 		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc("It's a secret")
-			.addText((text) =>
-				text
-					.setPlaceholder('Enter your secret')
-					.setValue(this.plugin.settings.mySetting)
-					.onChange(async (value) => {
-						this.plugin.settings.mySetting = value;
-						await this.plugin.saveSettings();
-					}),
-			);
+			.setName("Location")
+			.setDesc("The path to the folder in which new Changelog files shall be created.")
+			.addText((text) => {
+				text.setPlaceholder("Changelogs")
+				.setValue(this.plugin.settings.folderPath)
+				.onChange(async (value) => {
+					this.plugin.settings.folderPath = value;
+					await this.plugin.saveSettings();
+				});
+			});
 	}
 }
