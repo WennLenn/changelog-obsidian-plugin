@@ -1,7 +1,7 @@
 {
 	"id": "changelog-plugin",
 	"name": "Changelog plugin",
-	"version": "1.0.0",
+	"version": "0.3.0",
 	"minAppVersion": "1.0.0",
 	"description": "Demonstrates some of the capabilities of the Obsidian API.",
 	"author": "Obsidian",

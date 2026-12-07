@@ -51,6 +51,8 @@ export class SampleSettingTab extends PluginSettingTab {
 					this.plugin.settings.addTime = value;
 					await this.plugin.saveSettings();
 				})
-			})
-	}
+			});
+		}
+
+		//TODO: Add option that sets the base value of the ceckbox when creating a new file
 }
