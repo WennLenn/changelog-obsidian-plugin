@@ -10,5 +10,5 @@ This plugin has the following features:
 - Adding timestamps to new Changelog entrys
 - Linking the note which you are inside when creating new entrys
 
-![bsp1](bsp1.png)
-![bsp2](bsp2.png)
+![bsp1](atachments/bsp1.png)
+![bsp2](atachments/bsp2.png)
