@@ -74,13 +74,42 @@ export class ChangelogModal extends Modal {
 	}
 	
 	onOpen() {
-        this.contentEl.createEl("h2", {text: "Create a new Changelog Comment"});
-        const changelogComment = this.contentEl.createEl("input", {type: "text"});
+		// Creates the headline and the field for input text
+        this.contentEl.createEl("h2", {text: "Create a new Changelog entry"});
+        let changelogComment = this.contentEl.createEl("input", {type: "text"});
+		
+		// Creates Checkbox for linking files
+		let addLinkToCurrentFile;
+
+		if (this.app.workspace.getActiveFile() != null) {
+			const container = this.contentEl.createEl("div");
+			container.style.marginTop = "12px";
+			addLinkToCurrentFile = container.createEl("input", {type: "checkbox"});
+			addLinkToCurrentFile.checked = this.settings.linkFilesDefault;
+			container.createEl("label", {text: "link current note?"})
+		} else {
+			addLinkToCurrentFile = null;
+		}
+
+		// focuses the box in which a coment can be entered so user can type without first clicking on it
 		changelogComment.focus();
+		// when pressing enter execute logic (writeChangelogs())
 		changelogComment.addEventListener("keydown", (event) => {if (event.key === "Enter") {
 			if(changelogComment.value != "") {
 				this.close();
-				this.writeChangelogs(changelogComment.value);
+				if (addLinkToCurrentFile != null && addLinkToCurrentFile.checked){
+					//remove the extension if it is a md file
+					if (this.app.workspace.getActiveFile()?.extension == "md") {
+						changelogComment.value = "[[" + this.app.workspace.getActiveFile()?.basename + "]]: " + changelogComment.value;
+					} else {
+						changelogComment.value = "[[" + this.app.workspace.getActiveFile() + "]]: " + changelogComment.value;
+					}
+					
+					// execute the writeChangelogs method
+					this.writeChangelogs(changelogComment.value);
+				} else {
+					this.writeChangelogs(changelogComment.value);
+				}
 			}
 		}});
 
@@ -91,12 +120,30 @@ export class ChangelogModal extends Modal {
     }
 
 	async writeChangelogs(changelogComment: string) {
+		//adds timestamp
+		if(this.settings.addTime === true) {
+			changelogComment = "**" + new Date().toTimeString().slice(0, 5) + "** " + changelogComment;
+		}
+
+		// gets the filename for the changelog file and the path
 		const fileName: string = new Date().toISOString().split("T")[0] + ".md";
 		const file = this.app.vault.getAbstractFileByPath(this.settings.folderPath + "/" + fileName);
 
+		//adds a tag
 		if (file === null) {
-			await this.app.vault.create(this.settings.folderPath + "/" + fileName, "#Changelog\n- " + changelogComment);
+			let tag: string = "";
+			if (this.settings.addTag){
+				tag = this.settings.tag;
+
+				if(tag[0] != "#") {
+					tag = "#" + tag;
+				}
+			}
+
+			//creates new file with tag with or without tag
+			await this.app.vault.create(this.settings.folderPath + "/" + fileName, tag + "\n- " + changelogComment);
 		} else if (file instanceof TFile) {
+			//creates new changelog entry
 			await this.app.vault.append(file, "\n- " + changelogComment)
 		}
 	}
