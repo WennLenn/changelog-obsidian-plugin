@@ -1,11 +1,10 @@
 {
 	"id": "changelog-plugin",
 	"name": "Changelog plugin",
-	"version": "1.0.0",
+	"version": "1.6.1",
 	"minAppVersion": "1.0.0",
-	"description": "Demonstrates some of the capabilities of the Obsidian API.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
+	"description": "A plugin for obsidian to help creating changelogs in daily notes.",
+	"author": "WennLenn",
+	"authorUrl": "https://github.com/WennLenn",
 	"isDesktopOnly": false
 }
