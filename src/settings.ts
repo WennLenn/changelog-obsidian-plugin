@@ -6,12 +6,14 @@ export interface MyPluginSettings {
 	/** An example text setting. */
 	folderPath: string;
 	addTime: boolean;
+	linkFilesDefault: boolean;
 }
 
 /** The value of each setting until the user changes it. */
 export const DEFAULT_SETTINGS: MyPluginSettings = {
 	folderPath: '',
-	addTime: false
+	addTime: false,
+	linkFilesDefault: true
 };
 
 /** The plugin's tab in the Obsidian settings window. */
@@ -52,8 +54,20 @@ export class SampleSettingTab extends PluginSettingTab {
 					await this.plugin.saveSettings();
 				})
 			});
+
+			new Setting(containerEl)
+			.setName('Start "Linkinging files Checkbox" checked')
+			.setDesc("If this is enabled the checkbox for Linking the file to a Changelog comment will start Checked")
+			.addToggle((togel) => {
+				togel.setValue(this.plugin.settings.linkFilesDefault)
+				.onChange(async (Value) => {
+					this.plugin.settings.linkFilesDefault = Value;
+					await this.plugin.saveSettings();
+				})
+			}) 
 		}
 
 		//TODO: Add option that sets the base value of the ceckbox when creating a new file
+		
 		//TODO: add option that lets you set custom tags and or disable tags
 }

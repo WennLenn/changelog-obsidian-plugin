@@ -74,26 +74,32 @@ export class ChangelogModal extends Modal {
 	}
 	
 	onOpen() {
+		// Creates the headline and the field for input text
         this.contentEl.createEl("h2", {text: "Create a new Changelog Comment"});
         let changelogComment = this.contentEl.createEl("input", {type: "text"});
 		
+		// Creates Checkbox for linking files
 		let addLinkToCurrentFile;
 
 		if (this.app.workspace.getActiveFile() != null) {
 			const container = this.contentEl.createEl("div");
 			container.style.marginTop = "12px";
 			addLinkToCurrentFile = container.createEl("input", {type: "checkbox"});
+			addLinkToCurrentFile.checked = this.settings.linkFilesDefault;
 			container.createEl("label", {text: "link current note?"})
 		} else {
 			addLinkToCurrentFile = null;
 		}
 
+		// focuses the box in which a coment can be entered so user can type without first clicking on it
 		changelogComment.focus();
+		// when pressing enter execute logic (writeChangelogs())
 		changelogComment.addEventListener("keydown", (event) => {if (event.key === "Enter") {
 			if(changelogComment.value != "") {
 				this.close();
 				if (addLinkToCurrentFile != null && addLinkToCurrentFile.checked){
-					this.writeChangelogsWithFileLink(changelogComment.value);
+					changelogComment.value = "[[" + this.app.workspace.getActiveFile()?.basename + "]]: " + changelogComment.value;
+					this.writeChangelogs(changelogComment.value);
 				} else {
 					this.writeChangelogs(changelogComment.value);
 				}
@@ -118,10 +124,5 @@ export class ChangelogModal extends Modal {
 		} else if (file instanceof TFile) {
 			await this.app.vault.append(file, "\n- " + changelogComment)
 		}
-	}
-
-	async writeChangelogsWithFileLink(changelogComment: string) {
-		changelogComment = "[[" + this.app.workspace.getActiveFile() + "]]: " + changelogComment;
-		this.writeChangelogs(changelogComment);
 	}
 }
