@@ -6,5 +6,5 @@
 	"description": "Changelogger is a plugin to help creating changelogs in daily notes.",
 	"author": "WennLenn",
 	"authorUrl": "https://github.com/WennLenn",
-	"isDesktopOnly": false,
+	"isDesktopOnly": false
 }
