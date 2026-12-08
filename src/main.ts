@@ -80,8 +80,9 @@ export class ChangelogModal extends Modal {
 		let addLinkToCurrentFile;
 
 		if (this.app.workspace.getActiveFile() != null) {
-			const container = this.contentEl.createDiv();
-			container.setCssProps({ marginTop: "12px" });
+			const container = this.contentEl.createDiv({
+				cls: "changelog-modal-link-container",
+			});
 			addLinkToCurrentFile = container.createEl("input", {type: "checkbox"});
 			addLinkToCurrentFile.checked = this.settings.linkFilesDefault;
 			container.createEl("label", {text: "Link current note?"})
