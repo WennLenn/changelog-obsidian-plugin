@@ -1,9 +1,8 @@
-import { App, PluginSettingTab, Setting, Value } from 'obsidian';
-import MyPlugin from './main';
+import { App, PluginSettingTab, Setting } from 'obsidian';
+import ChangeloggerPlugin from './main';
 
 /** The settings this plugin saves. */
-export interface MyPluginSettings {
-	/** An example text setting. */
+export interface ChangeloggerSettings {
 	folderPath: string;
 	addTime: boolean;
 	linkFilesDefault: boolean;
@@ -12,7 +11,7 @@ export interface MyPluginSettings {
 }
 
 /** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: MyPluginSettings = {
+export const DEFAULT_SETTINGS: ChangeloggerSettings = {
 	folderPath: '',
 	addTime: false,
 	linkFilesDefault: true,
@@ -21,14 +20,63 @@ export const DEFAULT_SETTINGS: MyPluginSettings = {
 };
 
 /** The plugin's tab in the Obsidian settings window. */
-export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
+export class ChangeloggerSettingTab extends PluginSettingTab {
+	plugin: ChangeloggerPlugin;
 
-	constructor(app: App, plugin: MyPlugin) {
+	constructor(app: App, plugin: ChangeloggerPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
 
+	getSettingDefinitions() {
+		return [
+			{
+				name: 'Location',
+				desc: 'The path to the folder in which new changelog files shall be created.',
+				control: {
+					type: 'text',
+					key: 'folderPath',
+					placeholder: 'Changelogs',
+				},
+			},
+			{
+				name: 'Add time?',
+				desc: 'Whether to add a timestamp at the beginning of a new changelog entry.',
+				control: {
+					type: 'toggle',
+					key: 'addTime',
+				},
+			},
+			{
+				name: 'Start "linking files" checkbox checked',
+				desc: 'If enabled, the checkbox for linking the current note to an entry starts checked.',
+				control: {
+					type: 'toggle',
+					key: 'linkFilesDefault',
+				},
+			},
+			{
+				name: 'Add tag?',
+				desc: 'Add a tag to newly created changelog files.',
+				control: {
+					type: 'toggle',
+					key: 'addTag',
+				},
+			},
+			{
+				name: 'Set tag',
+				desc: 'The tag written at the top of a new changelog file ("#changelog" by default).',
+				visible: () => this.plugin.settings.addTag,
+				control: {
+					type: 'text',
+					key: 'tag',
+					placeholder: 'Changelogs',
+				},
+			},
+		];
+	}
+
+	// Keep the imperative settings UI for Obsidian versions before 1.13.
 	/** Builds the tab's content each time the user opens it. */
 	display(): void {
 		const { containerEl } = this;
@@ -38,7 +86,7 @@ export class SampleSettingTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName('Location')
 			.setDesc(
-				'The path to the folder in which new Changelog files shall be created.',
+				'The path to the folder in which new changelog files shall be created.',
 			)
 			.addText((text) => {
 				text.setPlaceholder('Changelogs')
@@ -52,7 +100,7 @@ export class SampleSettingTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName('Add time?')
 			.setDesc(
-				'Wheather or not to add a time stamp at the beginning of a new changelog comment',
+				'Whether to add a timestamp at the beginning of a new changelog entry.',
 			)
 			.addToggle((togel) => {
 				togel
@@ -64,22 +112,22 @@ export class SampleSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName('Start "Linkinging files Checkbox" checked')
+			.setName('Start "linking files" checkbox checked')
 			.setDesc(
-				'If this is enabled the checkbox for Linking the file to a Changelog comment will start Checked',
+				'If enabled, the checkbox for linking the current note to an entry starts checked.',
 			)
 			.addToggle((togel) => {
 				togel
 					.setValue(this.plugin.settings.linkFilesDefault)
-					.onChange(async (Value) => {
-						this.plugin.settings.linkFilesDefault = Value;
+					.onChange(async (value) => {
+						this.plugin.settings.linkFilesDefault = value;
 						await this.plugin.saveSettings();
 					});
 			});
 
 		new Setting(containerEl)
-			.setName('Add Tag?')
-			.setDesc('Add a Tag to newly createt Changelog files')
+			.setName('Add tag?')
+			.setDesc('Add a tag to newly created changelog files.')
 			.addToggle((togel) => {
 				togel
 					.setValue(this.plugin.settings.addTag)
@@ -92,9 +140,9 @@ export class SampleSettingTab extends PluginSettingTab {
 
 		if (this.plugin.settings.addTag) {
 			new Setting(containerEl)
-				.setName('Set Tag')
+				.setName('Set tag')
 				.setDesc(
-					'The tag that is being createt at the top of a new Changelog ("#changelog" by default)',
+					'The tag written at the top of a new changelog file ("#changelog" by default).',
 				)
 				.addText((text) => {
 					text.setPlaceholder('Changelogs')

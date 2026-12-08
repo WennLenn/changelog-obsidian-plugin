@@ -6,19 +6,17 @@ import {
 } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
-	MyPluginSettings,
-	SampleSettingTab,
+	ChangeloggerSettings,
+	ChangeloggerSettingTab,
 } from './settings';
-
-// Remember to rename these classes and interfaces!
 
 /**
  * The plugin's entry point. Obsidian creates one instance of this class
- * when the plugin is enabled and calls {@link MyPlugin.onload}.
+ * when the plugin is enabled and calls {@link ChangeloggerPlugin.onload}.
  */
-export default class MyPlugin extends Plugin {
-	/** The current settings, loaded in {@link MyPlugin.onload}. */
-	settings!: MyPluginSettings;
+export default class ChangeloggerPlugin extends Plugin {
+	/** The current settings, loaded in {@link ChangeloggerPlugin.onload}. */
+	settings!: ChangeloggerSettings;
 
 
 	/**
@@ -29,13 +27,13 @@ export default class MyPlugin extends Plugin {
 	async onload() {
 		this.addCommand({
 			id: "create-changelog-entry",
-			name: "Create new Changelog Entry",
+			name: "Create new changelog entry",
 			callback: () =>  {
 				new ChangelogModal(this.app, this.settings).open();
 			}
 		})
 		await this.loadSettings();
-		this.addSettingTab(new SampleSettingTab(this.app, this));
+		this.addSettingTab(new ChangeloggerSettingTab(this.app, this));
 
 	}
 	
@@ -55,7 +53,7 @@ export default class MyPlugin extends Plugin {
 		this.settings = Object.assign(
 			{},
 			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
+			(await this.loadData()) as Partial<ChangeloggerSettings>,
 		);
 	}
 
@@ -66,27 +64,28 @@ export default class MyPlugin extends Plugin {
 }
 
 export class ChangelogModal extends Modal {
-    settings: MyPluginSettings;
+    settings: ChangeloggerSettings;
 
-	constructor(app: App, settings: MyPluginSettings) {
+	constructor(app: App, settings: ChangeloggerSettings) {
 		super(app);
 		this.settings = settings;
 	}
 	
 	onOpen() {
 		// Creates the headline and the field for input text
-        this.contentEl.createEl("h2", {text: "Create a new Changelog entry"});
+        this.contentEl.createEl("h2", {text: "Create a new changelog entry"});
         let changelogComment = this.contentEl.createEl("input", {type: "text"});
 		
 		// Creates Checkbox for linking files
 		let addLinkToCurrentFile;
 
 		if (this.app.workspace.getActiveFile() != null) {
-			const container = this.contentEl.createEl("div");
-			container.style.marginTop = "12px";
+			const container = this.contentEl.createDiv({
+				cls: "changelog-modal-link-container",
+			});
 			addLinkToCurrentFile = container.createEl("input", {type: "checkbox"});
 			addLinkToCurrentFile.checked = this.settings.linkFilesDefault;
-			container.createEl("label", {text: "link current note?"})
+			container.createEl("label", {text: "Link current note?"})
 		} else {
 			addLinkToCurrentFile = null;
 		}
@@ -97,19 +96,12 @@ export class ChangelogModal extends Modal {
 		changelogComment.addEventListener("keydown", (event) => {if (event.key === "Enter") {
 			if(changelogComment.value != "") {
 				this.close();
-				if (addLinkToCurrentFile != null && addLinkToCurrentFile.checked){
-					//remove the extension if it is a md file
-					if (this.app.workspace.getActiveFile()?.extension == "md") {
-						changelogComment.value = "[[" + this.app.workspace.getActiveFile()?.basename + "]]: " + changelogComment.value;
-					} else {
-						changelogComment.value = "[[" + this.app.workspace.getActiveFile() + "]]: " + changelogComment.value;
-					}
-					
-					// execute the writeChangelogs method
-					this.writeChangelogs(changelogComment.value);
-				} else {
-					this.writeChangelogs(changelogComment.value);
+				const activeFile = this.app.workspace.getActiveFile();
+				if (addLinkToCurrentFile?.checked && activeFile) {
+					const linkTarget = activeFile.extension === "md" ? activeFile.basename : activeFile.path;
+					changelogComment.value = `[[${linkTarget}]]: ${changelogComment.value}`;
 				}
+				void this.writeChangelogs(changelogComment.value);
 			}
 		}});
 

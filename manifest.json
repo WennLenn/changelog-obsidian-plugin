@@ -1,9 +1,9 @@
 {
 	"id": "changelogger",
 	"name": "Changelogger",
-	"version": "1.6.1",
+	"version": "1.6.3",
 	"minAppVersion": "1.0.0",
-	"description": "Changelogger is a plugin to help creating changelogs in daily notes.",
+	"description": "Create daily changelog entries quickly.",
 	"author": "WennLenn",
 	"authorUrl": "https://github.com/WennLenn",
 	"isDesktopOnly": false
