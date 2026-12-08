@@ -120,7 +120,11 @@ export class ChangelogModal extends Modal {
 		const file = this.app.vault.getAbstractFileByPath(this.settings.folderPath + "/" + fileName);
 
 		if (file === null) {
-			await this.app.vault.create(this.settings.folderPath + "/" + fileName, "#Changelog\n- " + changelogComment);
+			let tag: string = "";
+			if (this.settings.addTag){
+				tag = this.settings.tag;
+			}
+			await this.app.vault.create(this.settings.folderPath + "/" + fileName, tag + "\n- " + changelogComment);
 		} else if (file instanceof TFile) {
 			await this.app.vault.append(file, "\n- " + changelogComment)
 		}
