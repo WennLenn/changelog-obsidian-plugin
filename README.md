@@ -1,4 +1,4 @@
-# Changelog Plugin
+# Changelogger
 
 An Obsidian plugin for quickly adding changelog entries to daily Markdown files.
 

@@ -3,8 +3,8 @@
 	"name": "Changelogger",
 	"version": "1.6.1",
 	"minAppVersion": "1.0.0",
-	"description": "A plugin for obsidian to help creating changelogs in daily notes.",
+	"description": "Changelogger is a plugin to help creating changelogs in daily notes.",
 	"author": "WennLenn",
 	"authorUrl": "https://github.com/WennLenn",
-	"isDesktopOnly": false
+	"isDesktopOnly": false,
 }
