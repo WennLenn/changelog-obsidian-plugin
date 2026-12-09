@@ -95,6 +95,8 @@ export class ChangelogModal extends Modal {
 		// when pressing enter execute logic (writeChangelogs())
 		changelogComment.addEventListener("keydown", (event) => {if (event.key === "Enter") {
 			if(changelogComment.value != "") {
+				event.preventDefault();
+				//event.stopPropagation();
 				this.close();
 				const activeFile = this.app.workspace.getActiveFile();
 				if (addLinkToCurrentFile?.checked && activeFile) {
