@@ -54,6 +54,14 @@ The Location folder must already exist in your vault. For example, use `Changelo
 4. Open **Settings → Community plugins** in Obsidian.
 5. Enable **Changelog plugin**.
 
+### Inside Obsidian
+1. Open your Settings
+2. Open the `Comunity plugins` tab
+3. Click `Exit Restricted mode` (if not already done so)
+4. Click `Browse`
+5. Search for **Changelogger**
+6. Install and enable the plugin
+
 ### Assign a hotkey
 
 Open **Settings → Hotkeys**, search for **Create new Changelog Entry**, and assign your preferred shortcut.
