@@ -12,6 +12,7 @@ Open a small input dialog, enter an entry, and press <kbd>Enter</kbd>. The plugi
 - Optionally link the currently active note in an entry
 - Add a configurable tag to newly created changelog files
 - Choose the folder that contains the changelog files
+- Add a configurable Heading to newly createt changelog files
 
 ## Usage
 
@@ -40,7 +41,9 @@ Open **Settings → Changelog Plugin** to configure:
 | **Add time?** | Add the local time before each entry | Off |
 | **Start "Linking files Checkbox" checked** | Preselect the active-note link checkbox | Off |
 | **Add Tag?** | Add a tag when creating a new daily changelog file | Off |
-| **Set Tag** | Tag written at the top of a new file | `#changelog` |
+| **Set Tag** | Tag written at the top of a new file | `#Changelog` |
+| **Add Heading** | Add a Heading when creating a new daily changelog file | Off |
+| **Set Heading** | Heading written at the top of a new file | `# Changelog` |
 
 The Location folder must already exist in your vault. For example, use `Changelogs` or `Daily/Changelogs`.
 
