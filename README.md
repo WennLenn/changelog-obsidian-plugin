@@ -38,8 +38,8 @@ Open **Settings → Changelog Plugin** to configure:
 | --- | --- | --- |
 | **Location** | Folder in which the daily changelog files are created | Empty |
 | **Add time?** | Add the local time before each entry | Off |
-| **Start "Linking files Checkbox" checked** | Preselect the active-note link checkbox | On |
-| **Add Tag?** | Add a tag when creating a new daily changelog file | On |
+| **Start "Linking files Checkbox" checked** | Preselect the active-note link checkbox | Off |
+| **Add Tag?** | Add a tag when creating a new daily changelog file | Off |
 | **Set Tag** | Tag written at the top of a new file | `#changelog` |
 
 The Location folder must already exist in your vault. For example, use `Changelogs` or `Daily/Changelogs`.

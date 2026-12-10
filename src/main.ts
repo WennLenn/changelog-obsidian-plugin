@@ -135,9 +135,19 @@ export class ChangelogModal extends Modal {
 				if(tag[0] != "#") {
 					tag = "#" + tag;
 				}
-				await this.app.vault.append(newFile, tag + "\n")
+				await this.app.vault.append(newFile, tag + "\n");
 			}
 
+			//add Heading
+			if(this.settings.addHeading) {
+				let heading: string = this.settings.heading;
+
+				if(heading[0] != "#") {
+					heading = "# " + heading;
+				}
+			
+				await this.app.vault.append(newFile, heading + "\n");
+			}
 			//add first entry
 			await this.app.vault.append(newFile, "- " + changelogComment)
 		} else if (file instanceof TFile) {
