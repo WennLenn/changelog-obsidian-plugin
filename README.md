@@ -26,6 +26,7 @@ The plugin creates or updates a file in the configured changelog folder:
 
 ```markdown
 #changelog
+# Changelog
 - **08:57** [[Changelog Test]]: Created new test note
 ```
 
