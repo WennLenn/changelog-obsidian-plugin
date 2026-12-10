@@ -124,17 +124,32 @@ export class ChangelogModal extends Modal {
 
 		//adds a tag
 		if (file === null) {
-			let tag: string = "";
-			if (this.settings.addTag){
-				tag = this.settings.tag;
 
+			//creates new file 
+			const newFile = await this.app.vault.create(this.settings.folderPath + "/" + fileName, "");
+			
+			//add Tag
+			if(this.settings.addTag) {
+				let tag: string = this.settings.tag;
+				
 				if(tag[0] != "#") {
 					tag = "#" + tag;
 				}
+				await this.app.vault.append(newFile, tag + "\n");
 			}
 
-			//creates new file with tag with or without tag
-			await this.app.vault.create(this.settings.folderPath + "/" + fileName, tag + "\n- " + changelogComment);
+			//add Heading
+			if(this.settings.addHeading) {
+				let heading: string = this.settings.heading;
+
+				if(heading[0] != "#") {
+					heading = "# " + heading;
+				}
+			
+				await this.app.vault.append(newFile, heading + "\n");
+			}
+			//add first entry
+			await this.app.vault.append(newFile, "- " + changelogComment)
 		} else if (file instanceof TFile) {
 			//creates new changelog entry
 			await this.app.vault.append(file, "\n- " + changelogComment)
