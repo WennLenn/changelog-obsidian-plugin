@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from 'obsidian';
+import { App, PluginSettingTab, Setting, Value } from 'obsidian';
 import ChangeloggerPlugin from './main';
 
 /** The settings this plugin saves. */
@@ -8,15 +8,19 @@ export interface ChangeloggerSettings {
 	linkFilesDefault: boolean;
 	addTag: boolean;
 	tag: string;
+	addHeading: boolean;
+	heading: string;
 }
 
 /** The value of each setting until the user changes it. */
 export const DEFAULT_SETTINGS: ChangeloggerSettings = {
 	folderPath: '',
 	addTime: false,
-	linkFilesDefault: true,
-	addTag: true,
-	tag: "#changelog"
+	linkFilesDefault: false,
+	addTag: false,
+	tag: "#Changelog",
+	addHeading: false,
+	heading: "# Changelog"
 };
 
 /** The plugin's tab in the Obsidian settings window. */
@@ -73,6 +77,24 @@ export class ChangeloggerSettingTab extends PluginSettingTab {
 					placeholder: 'Changelogs',
 				},
 			},
+			{
+				name: "Add Heading?",
+				
+				desc: "Add a Heading in the top of a new File",
+				control: {
+					type: "toggle",
+					key: "addHeading"
+				}
+			},
+			{
+				name: "Set Heading",
+				desc: 'The heading written at the top of a new changelog file ("# ChangeLog" by default.\nYou can use Hashtags "#" to change the type of Heading',
+				visible: () => this.plugin.settings.addHeading,
+				control: {
+					type: "text",
+					key: "heading"
+				}
+			}
 		];
 	}
 
@@ -142,10 +164,10 @@ export class ChangeloggerSettingTab extends PluginSettingTab {
 			new Setting(containerEl)
 				.setName('Set tag')
 				.setDesc(
-					'The tag written at the top of a new changelog file ("#changelog" by default).',
+					'The tag written at the top of a new changelog file ("#Changelog" by default).',
 				)
 				.addText((text) => {
-					text.setPlaceholder('Changelogs')
+					text.setPlaceholder('#Changelogs')
 						.setValue(this.plugin.settings.tag)
 						.onChange(async (value) => {
 							this.plugin.settings.tag = value;
@@ -154,5 +176,34 @@ export class ChangeloggerSettingTab extends PluginSettingTab {
 				});
 			}
 		
+		new Setting(containerEl)
+			.setName("Add Heading?")
+			.setDesc(
+				"Add a Heading in the top of a new File"
+			)
+			.addToggle((togel) => {
+				togel.setValue(this.plugin.settings.addHeading)
+				.onChange(async (value) => {
+					this.plugin.settings.addHeading = value;
+					await this.plugin.saveSettings();
+					this.display();
+				});
+			});
+
+		if(this.plugin.settings.addHeading) {
+			new Setting(containerEl)
+				.setName("Set Heading")
+				.setDesc(
+					'The heading written at the top of a new changelog file ("# ChangeLog" by default.\nYou can use Hashtags "#" to change the type of Heading'
+				)
+				.addText((text) => {
+					text.setPlaceholder("# Changelogs")
+						.setValue(this.plugin.settings.heading)
+						.onChange(async (value) => {
+							this.plugin.settings.heading = value;
+							this.plugin.saveSettings();
+						});
+				});
+		}
 	}
 }
