@@ -71,10 +71,17 @@ export class ChangeloggerSettingTab extends PluginSettingTab {
 				name: 'Set tag',
 				desc: 'The tag written at the top of a new changelog file ("#changelog" by default).',
 				visible: () => this.plugin.settings.addTag,
-				control: {
-					type: 'text',
-					key: 'tag',
-					placeholder: 'Changelogs',
+				render: (setting: Setting) => {
+					setting.setClass('set-tag-setting-container');
+					setting.addText((text) =>
+						text
+							.setPlaceholder('Changelogs')
+							.setValue(this.plugin.settings.tag)
+							.onChange(async (value) => {
+								this.plugin.settings.tag = value;
+								await this.plugin.saveSettings();
+							})
+					);
 				},
 			},
 			{
@@ -90,10 +97,18 @@ export class ChangeloggerSettingTab extends PluginSettingTab {
 				name: "Set Heading",
 				desc: 'The heading written at the top of a new changelog file ("# ChangeLog" by default.\nYou can use Hashtags "#" to change the type of Heading',
 				visible: () => this.plugin.settings.addHeading,
-				control: {
-					type: "text",
-					key: "heading"
-				}
+				render: (setting: Setting) => {
+					setting.setClass('set-heading-setting-container');
+					setting.addText((text) =>
+						text
+							.setPlaceholder('# Changelog Entrys')
+							.setValue(this.plugin.settings.tag)
+							.onChange(async (value) => {
+								this.plugin.settings.tag = value;
+								await this.plugin.saveSettings();
+							})
+					);
+				},
 			}
 		];
 	}
@@ -160,8 +175,12 @@ export class ChangeloggerSettingTab extends PluginSettingTab {
 					});
 			});
 
+		
+		
 		if (this.plugin.settings.addTag) {
-			new Setting(containerEl)
+			const tagContainer = containerEl.createDiv({cls: "set-tag-setting-container"});
+			
+			new Setting(tagContainer)
 				.setName('Set tag')
 				.setDesc(
 					'The tag written at the top of a new changelog file ("#Changelog" by default).',
@@ -191,6 +210,8 @@ export class ChangeloggerSettingTab extends PluginSettingTab {
 			});
 
 		if(this.plugin.settings.addHeading) {
+			const headingContainer = containerEl.createDiv({cls: "set-heading-setting-container"});
+
 			new Setting(containerEl)
 				.setName("Set Heading")
 				.setDesc(
