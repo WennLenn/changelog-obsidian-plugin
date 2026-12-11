@@ -1,7 +1,7 @@
 {
 	"id": "changelogger",
 	"name": "Changelogger",
-	"version": "1.7.5",
+	"version": "1.7.6",
 	"minAppVersion": "1.0.0",
 	"description": "Create daily changelog entries quickly.",
 	"author": "WennLenn",
