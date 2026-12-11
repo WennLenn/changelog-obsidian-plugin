@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting, Value } from 'obsidian';
+import { App, PluginSettingTab, Setting } from 'obsidian';
 import ChangeloggerPlugin from './main';
 
 /** The settings this plugin saves. */
