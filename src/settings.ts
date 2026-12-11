@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from 'obsidian';
+import { App, PluginSettingTab, Setting, Value } from 'obsidian';
 import ChangeloggerPlugin from './main';
 
 /** The settings this plugin saves. */
@@ -10,6 +10,8 @@ export interface ChangeloggerSettings {
 	tag: string;
 	addHeading: boolean;
 	heading: string;
+	createFromTemplate: boolean;
+	templateLocation: string
 }
 
 /** The value of each setting until the user changes it. */
@@ -20,7 +22,9 @@ export const DEFAULT_SETTINGS: ChangeloggerSettings = {
 	addTag: false,
 	tag: "#Changelog",
 	addHeading: false,
-	heading: "# Changelog"
+	heading: "# Changelog",
+	createFromTemplate: false,
+	templateLocation: ""
 };
 
 /** The plugin's tab in the Obsidian settings window. */
@@ -58,6 +62,32 @@ export class ChangeloggerSettingTab extends PluginSettingTab {
 					type: 'toggle',
 					key: 'linkFilesDefault',
 				},
+			},
+			{
+				name: "Create file from Template",
+				desc: "If enabled, you can set a path to a template file. New changelog files will be createt from this template",
+				control: {
+					type: "toggle",
+					key: "createFromTemplate"
+				}
+			},
+			{
+				name: "Path to template file",
+				desc: "The path that points at your template file. It will be used as a template and is the first thing that is added to a new file",
+				visible: () => this.plugin.settings.createFromTemplate,
+				render: (setting: Setting) => {
+					setting.setClass('template-location-container');
+					setting.addText((text) =>
+						text
+							.setPlaceholder('path/to/template')
+							.setValue(this.plugin.settings.templateLocation)
+							.onChange(async (value) => {
+								this.plugin.settings.templateLocation = value;
+								await this.plugin.saveSettings();
+							})
+					);
+				},
+				
 			},
 			{
 				name: 'Add tag?',
@@ -161,6 +191,38 @@ export class ChangeloggerSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					});
 			});
+
+		new Setting(containerEl)
+			.setName("Create file from Template")
+			.setDesc(
+				"If enabled, you can set a path to a template file. New changelog files will be createt from this template"
+			)
+			.addToggle((togel) => {
+				togel
+					.setValue(this.plugin.settings.createFromTemplate)
+					.onChange(async (value) => {
+						this.plugin.settings.createFromTemplate = value;
+						await this.plugin.saveSettings();
+						this.display();
+					});
+			});
+		
+		if (this.plugin.settings.createFromTemplate) {
+			const templateContainer = this.containerEl.createDiv({cls: "template-location-container"});
+
+			new Setting(templateContainer)
+				.setName("Path to template file")
+				.setDesc("The path that points at your template file. It will be used as a template and is the first thing that is added to a new file")
+				.addText((text) => {
+					text
+						.setPlaceholder("path/to/template")
+						.setValue(this.plugin.settings.templateLocation)
+						.onChange(async (value) => {
+							this.plugin.settings.templateLocation = value;
+							await this.plugin.saveSettings();
+						});
+				});
+		}
 
 		new Setting(containerEl)
 			.setName('Add tag?')

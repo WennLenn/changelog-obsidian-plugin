@@ -10,6 +10,8 @@ import {
 	ChangeloggerSettingTab,
 } from './settings';
 
+import { writeChangelogs } from './writeChagelog';
+
 /**
  * The plugin's entry point. Obsidian creates one instance of this class
  * when the plugin is enabled and calls {@link ChangeloggerPlugin.onload}.
@@ -102,7 +104,7 @@ export class ChangelogModal extends Modal {
 					const linkTarget = activeFile.extension === "md" ? activeFile.basename : activeFile.path;
 					changelogComment.value = `[[${linkTarget}]]: ${changelogComment.value}`;
 				}
-				void this.writeChangelogs(changelogComment.value);
+				void writeChangelogs.write(changelogComment.value, this.app, this.settings);
 			}
 		}});
 
@@ -112,47 +114,5 @@ export class ChangelogModal extends Modal {
         this.contentEl.empty();
     }
 
-	async writeChangelogs(changelogComment: string) {
-		//adds timestamp
-		if(this.settings.addTime === true) {
-			changelogComment = "**" + new Date().toTimeString().slice(0, 5) + "** " + changelogComment;
-		}
-
-		// gets the filename for the changelog file and the path
-		const fileName: string = new Date().toISOString().split("T")[0] + ".md";
-		const file = this.app.vault.getAbstractFileByPath(this.settings.folderPath + "/" + fileName);
-
-		//adds a tag
-		if (file === null) {
-
-			//creates new file 
-			const newFile = await this.app.vault.create(this.settings.folderPath + "/" + fileName, "");
-			
-			//add Tag
-			if(this.settings.addTag) {
-				let tag: string = this.settings.tag;
-				
-				if(tag[0] != "#") {
-					tag = "#" + tag;
-				}
-				await this.app.vault.append(newFile, tag + "\n");
-			}
-
-			//add Heading
-			if(this.settings.addHeading) {
-				let heading: string = this.settings.heading;
-
-				if(heading[0] != "#") {
-					heading = "# " + heading;
-				}
-			
-				await this.app.vault.append(newFile, heading + "\n");
-			}
-			//add first entry
-			await this.app.vault.append(newFile, "- " + changelogComment)
-		} else if (file instanceof TFile) {
-			//creates new changelog entry
-			await this.app.vault.append(file, "\n- " + changelogComment)
-		}
-	}
+	
 }
