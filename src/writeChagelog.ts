@@ -15,9 +15,24 @@ export class writeChangelogs {
 
             //adds a tag
             if (file === null) {
+                this.createFile(fileName, app, settings, changelogComment)
+            } else if (file instanceof TFile) {
+                //creates new changelog entry
+                await app.vault.append(file, "\n- " + changelogComment)
+            }
+        }
+    static async createFile(fileName: string, app: App, settings: ChangeloggerSettings, changelogComment: string) {
 
+                let content: string = ""
+
+                if(settings.createFromTemplate) {
+                    const template = app.vault.getAbstractFileByPath(settings.templateLocation + ".md");
+                    if(template instanceof TFile && template.extension === "md") {
+                        content = await app.vault.read(template);
+                    }
+                }
                 //creates new file 
-                const newFile = await app.vault.create(settings.folderPath + "/" + fileName, "");
+                const newFile = await app.vault.create(settings.folderPath + "/" + fileName, content);
                 
                 //add Tag
                 if(settings.addTag) {
@@ -41,9 +56,5 @@ export class writeChangelogs {
                 }
                 //add first entry
                 await app.vault.append(newFile, "- " + changelogComment)
-            } else if (file instanceof TFile) {
-                //creates new changelog entry
-                await app.vault.append(file, "\n- " + changelogComment)
-            }
-        }
     }
+}
